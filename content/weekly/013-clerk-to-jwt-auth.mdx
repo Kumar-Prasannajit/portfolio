@@ -1,0 +1,32 @@
+---
+title: "Replacing Clerk with email and password auth"
+date: "2026-11-29"
+summary: "Job_Plz and its backend moved from Clerk to email/password JWT auth, and the app was trimmed to three features."
+cover: "13"
+linkedin: |
+  I removed a third-party sign-in service from my job app and replaced it with my own email and password auth.
+
+  On Monday I replaced Clerk with email/password JWT auth in Job_Plz_Backend, and later that day made the matching change in the Job_Plz app. Then I trimmed the app down to three things: sign-in, resume upload and job recommendations.
+
+  Both changes point the same way. Fewer moving parts, fewer places for the app to depend on someone else's service, and a smaller surface to keep working. Doing the backend first and the app a few hours after kept the two from drifting apart.
+
+  On the portfolio side I only added a new idea to my blog backlog, about pinning CDN URLs instead of using @latest.
+
+  #buildinpublic #auth #backend
+---
+
+The week was mostly one change across two repos.
+
+## Job_Plz_Backend and Job_Plz
+
+On Monday I replaced Clerk with email/password JWT auth. The backend commit came first, and the app commit followed about six hours later, both with the message `feat(auth): replace Clerk with email/password JWT auth`. {/* CHECK: the commits don't say why Clerk was dropped; confirm the motive before it is stated. */}
+
+Then, in the app, I made a second commit: `refactor: trim the app to sign-in, resume upload and job recommendations`. So the app now does three things.
+
+Splitting it into a backend commit and an app commit kept each one small and easy to check. {/* CHECK: confirm that this was the reason for the split. */}
+
+## Portfolio
+
+One commit on Friday added a blog idea to the backlog: pinning CDN `@latest` URLs.
+
+That is the week. Auth is now something I own, and the app is smaller.

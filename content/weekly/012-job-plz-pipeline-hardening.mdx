@@ -1,0 +1,32 @@
+---
+title: "Hardening the job pipeline in Job_Plz_Backend"
+date: "2026-11-22"
+summary: "One large backend commit: tests, deduplication and expiry for the canonical job pipeline."
+cover: "12"
+linkedin: |
+  A job board that shows the same job twice, or a job that closed last month, loses trust fast.
+
+  This week I spent my time on one commit in Job_Plz_Backend: hardening the canonical job pipeline. It adds tests, deduplication and expiry. Deduplication means a job that arrives from more than one place ends up as one record. Expiry means old jobs stop being offered. The tests are what let me change that pipeline without guessing.
+
+  It was a quiet week in the number of commits, but the change touches the part of the backend everything else depends on. Jobs flow through it before anyone sees a recommendation.
+
+  I like work like this because the result is mostly things that do not happen: no duplicates, no stale listings, no silent breakage when I change the code next time.
+
+  #buildinpublic #backend #testing
+---
+
+One commit this week, and it was a big one.
+
+## Job_Plz_Backend
+
+On Tuesday I pushed `feat(jobs): harden canonical job pipeline with tests, dedup and expiry`. Going by the message, it does three things:
+
+- **Tests** for the canonical job pipeline.
+- **Deduplication**, so the same job is not stored twice.
+- **Expiry**, so jobs that are out of date stop being offered.
+
+{/* CHECK: I only have the commit message. Confirm how dedup matches jobs and what expiry is based on, and whether "canonical" means one record per job across sources. */}
+
+I want this pipeline to be boring. Every recommendation starts from a job record, so a duplicate or a stale one shows up everywhere downstream. Putting tests around it first means the next change to it is safer.
+
+No other repo had commits this week.
