@@ -1,0 +1,76 @@
+---
+title: "Replacing a hosted auth provider by keeping all token logic in one file"
+date: "2026-12-04"
+tags: ["auth", "jwt", "nextjs"]
+excerpt: "I swapped Clerk for email and password sign-in with my own JWTs in Job_Plz. The design rule that made it small: only one file on each side knows what a token is."
+linkedin: |
+  When I replaced a hosted auth provider with my own email and password sign-in, the part I cared about most wasn't the login form. It was making sure only one file on each side knows what a token is.
+
+  In Job_Plz, a resume and job-recommendation app, the backend now signs and verifies its own HS256 tokens. Every sign and verify call lives in a single module. The auth middleware doesn't parse JWTs. It asks that module for the claims, then loads the user from the database. On the frontend, a single file decides where the token is stored and how it is read.
+
+  The payoff is that swapping the token source later, for another provider or a different key, means editing one file per side instead of hunting through routes.
+
+  The trade-offs are real too. The token sits in a cookie that client code can read, because the frontend proxy needs to see it and pages send it as a Bearer header. The frontend check is deliberately only optimistic. The backend verifies the signature on every call.
+
+  The post walks through the pieces, the migrations, and the things I'd tighten next.
+
+  #authentication #nextjs #backend
+---
+
+When I replaced Clerk in Job_Plz with my own email and password sign-in, the login form was the easy part. The part I spent thought on was where the token logic would live.
+
+Job_Plz is a resume and job-recommendation app: a Next.js frontend and an Express backend with Postgres. On 23 November I dropped the hosted auth provider on both sides. {/* CHECK: the commit says it removes the dependency on a hosted auth provider but doesn't say why; add the motive if you want one in the post. */}
+
+## The rule
+
+Only one file on each side knows what a token is.
+
+On the backend that file is `src/modules/auth/token.ts`. It exports two functions:
+
+- `signAccessToken` takes a user id and an email and returns an HS256 JWT, with the id as the subject, a configurable issuer and a configurable expiry.
+- `verifyAccessToken` takes a string and returns the claims, or throws a 401 `ApiError`. It pins the algorithm to HS256 and checks the issuer, so a token signed some other way is rejected.
+
+Its header comment says what the file is for: to accept tokens from an external issuer, swap `verifyAccessToken` for a check against that issuer's key and map its claims to the same shape. Nothing else in the codebase reads or verifies JWTs.
+
+## The middleware stays thin
+
+The `authenticate` middleware pulls the Bearer token from the header and hands it to `verifyAccessToken`. Then it loads the user by id and attaches it to the request. A valid token for a user who no longer exists gets a 401, so deleting a user takes effect straight away rather than when their token expires.
+
+Routes never see a token. They see `req.user`.
+
+## Register and login
+
+`auth.service.ts` is small. Register checks for an existing email (a 409 if there is one), hashes the password with bcrypt at 12 rounds, creates the user and returns a token with the public version of the user. Login looks the user up, compares the hash, and returns the same shape.
+
+Both failure cases on login, unknown email and wrong password, return the same message: "Invalid email or password." That keeps the response from confirming which emails have accounts.
+
+One thing I haven't done: when the email doesn't exist, the code skips the bcrypt comparison entirely, so that path returns faster than a wrong password does. A timing difference is a weaker version of the same leak. Comparing against a dummy hash would close it. {/* CHECK: confirm whether you want to mention this as a known gap or fix it before publishing. */}
+
+## The database change
+
+Two migrations carry it. The first drops the `clerkUserId` column, its unique index and `imageUrl`. The second adds `passwordHash` as `text NOT NULL`.
+
+Because the new column has no default, adding it to a table that already has rows would fail. {/* CHECK: was there existing user data when migration 0002 ran, and how was it handled? */}
+
+I also added an `npm run seed:admin` script that creates or resets the dev admin account, since there's no hosted dashboard to click an admin into existence any more.
+
+The environment changed to match. Three Clerk variables became `JWT_SECRET`, which is required, plus `JWT_EXPIRES_IN` (default seven days) and `JWT_ISSUER`. Startup now refuses to boot if the secret is shorter than 32 characters.
+
+## The same rule on the frontend
+
+The mirror of `token.ts` is `src/lib/auth/token.ts` in the Next.js app. It owns the cookie name, `jp_token`, and the functions to read, write and clear it. Its header says the same thing: to use an external provider, only this file changes.
+
+An `AuthProvider` and a `useAuth()` hook wrap it. I kept the `getToken()` shape that the pages already used, so the existing pages needed a one-line swap each rather than a rewrite. In that commit the dashboard, resume and recommendation pages change by one line, while the new work sits in the provider, the token file, the form and the proxy.
+
+## The trade-offs I made on purpose
+
+The cookie is not httpOnly. Client code needs to read it to send it as a Bearer header, and the proxy needs to see it to redirect signed-out visitors. The cost is that script running on the page can read the token, so an XSS bug would expose it. An httpOnly cookie plus a server-side session would be stronger, and it is what I would reach for if the app handled anything more sensitive than resumes.
+
+The frontend check is optimistic. `proxy.ts` decodes the token without verifying the signature, checks that it has a subject and hasn't expired, and redirects to `/sign-in` with a `redirect_url` otherwise. It is there so signed-out visitors land on the sign-in page instead of a broken one. It is not a security boundary. The backend verifies the signature on every API call, and that is the only check that counts.
+
+## What I'd keep
+
+- Put every sign and verify call in one module, and make everything else ask it.
+- Make the middleware load the user, so a token is only ever a claim about one.
+- Treat any client-side token check as a convenience, and name it that in the code.
+- Say what the design costs. The readable cookie and the missing dummy hash are both in this post because they are in the code.
