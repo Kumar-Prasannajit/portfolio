@@ -707,6 +707,27 @@ Acceptance (needs the owner's LinkedIn app; the first real post is the owner's c
 5. Reminder: set `expiresAt` 9 days ahead, wait for the 10:00 IST job (the schedule trigger is
    still unconfirmed from part b, item 7), read the reminder text.
 
+## Stack section → request trace (2026-12-13)
+Status: done on `feat/stack-trace`, not pushed
+Spec: `docs/superpowers/specs/2026-12-13-stack-trace-design.md`
+Decisions:
+- **Replaces "Phase 6 — Stack section" and 'Stack "last used" from GitHub activity'.** The dates
+  only saw allowlisted GitHub pushes, so tools used daily at work read as months old, and the Flip
+  re-rank plus scramble lagged. The section now makes one claim: every layer, built end to end.
+- **Hand-written** `STACK_TRACE` and `TOOLBOX` in `lib/data.ts`: no dates, counts, rankings or
+  fetches. At most 8 layers and 6 toolbox cells.
+- `components/Stack.tsx` is a sync server component that renders the finished terminal.
+  `components/TracePrint.tsx` prints the rows once, only if the card starts below the fold and
+  motion is allowed (CSS opacity/transform, 70ms a row, the stamp last). The toolbox doesn't print.
+- Removed: `StackBoard.tsx`, `lib/githubActivity.ts`, `computeStack` and its test, `PINNED_STACK`,
+  `LEARNING_NOW`, the board and pulse-dot CSS.
+Deviated (spec "Removed" list vs. the code):
+- `lib/stack.ts` stays, cut down to `githubRepo`, which `WorkSection.tsx` imports.
+- `.stack-filter-note` CSS stays: the Work feed's filter line (`WorkGrid.tsx`) uses it.
+Follow-ups:
+- `lib/githubTools.ts` kept whole on purpose; its tool-detection and per-tool "last used" helpers
+  now have no caller but their tests.
+
 ## Phase 10 — QA pass
 Status: not started
 
