@@ -1,41 +1,96 @@
-import StackBoard from "./StackBoard";
-import { LEARNING_NOW, PINNED_STACK, PROJECTS } from "@/lib/data";
-import { computeStack, githubRepo } from "@/lib/stack";
-import { pushedAt } from "@/lib/pushedAt";
-import { githubActivity } from "@/lib/githubActivity";
+import TracePrint from "./TracePrint";
+import { STACK_TRACE, TOOLBOX } from "@/lib/data";
 
-// Phase 6 (docs/redesign-spec.md): the stack is computed from PROJECTS — the
-// same data the Work cards render — not typed by hand, so counts and ranking
-// come only from the projects. "Last used" is broader: the newest of the owner's
-// recent pushes to any GitHub repo that uses the tool (githubActivity), each
-// project's own Source-repo push date and its `lastWorked` in lib/data.ts.
-// PINNED_STACK tools are on the board whatever the ranking says. A
-// GitHub outage or rate limit just drops back to whichever of those remain,
-// and to no "last used" segment when none do.
+// One claim: every layer of a request, built end to end. The lists are
+// hand-written in lib/data.ts — no dates, counts, rankings or fetches.
+// --i is a row's place in the print-out; the result line lands last.
 
-export default async function Stack() {
-  const dates: Record<string, string | undefined> = {};
-  const [activity] = await Promise.all([
-    githubActivity(),
-    ...PROJECTS.map(async (project) => {
-      const source = project.links.find((l) => githubRepo(l.href));
-      const repo = source && githubRepo(source.href);
-      if (repo) dates[project.slug] = await pushedAt(repo);
-    }),
-  ]);
+const order = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
+export default function Stack() {
   return (
     <section className="section band alt" id="stack">
       <div className="wrap">
         <div className="eyebrow">
           <span className="idx">001</span> Stack
         </div>
-        <h2 className="h2">Tools I reach for</h2>
+        <h2 className="h2">One request, every layer</h2>
         <div style={{ height: 28 }}></div>
-        <StackBoard
-          tools={computeStack(PROJECTS, dates, activity, { pinned: PINNED_STACK })}
-          learning={LEARNING_NOW}
-        />
+
+        <TracePrint className="term-card trace-card">
+          <div className="term-head">
+            <span className="tdot" aria-hidden="true"></span>
+            <span className="tdot" aria-hidden="true"></span>
+            <span className="tdot" aria-hidden="true"></span>
+            <span className="path mono">~/jit — trace</span>
+            <span className="trace-badge" aria-hidden="true">
+              200
+            </span>
+          </div>
+
+          <div className="term-body">
+            <p className="trace-cmd">
+              <span className="trace-glyph" aria-hidden="true">
+                ${" "}
+              </span>
+              trace --end-to-end
+            </p>
+
+            <dl className="trace-list">
+              {STACK_TRACE.map(({ layer, tools }, i) => (
+                <div className="trace-row" key={layer} style={order(i)}>
+                  <dt className="trace-key">
+                    <span aria-hidden="true">→ </span>
+                    {layer}
+                  </dt>
+                  <dd>
+                    <ul className="trace-chips">
+                      {tools.map((tool) => (
+                        <li className="trace-chip" key={tool}>
+                          {tool}
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <p className="trace-result" style={order(STACK_TRACE.length)}>
+              <span className="trace-stamp">
+                <span aria-hidden="true">✓ </span>200 OK
+              </span>
+              <span className="trace-caption">every hop built by me</span>
+            </p>
+
+            <p className="trace-cmd trace-cmd-toolbox">
+              <span className="trace-glyph" aria-hidden="true">
+                ${" "}
+              </span>
+              ls ~/toolbox
+            </p>
+
+            <dl className="toolbox">
+              {TOOLBOX.map(({ dir, tools }) => (
+                <div className="toolbox-cell" key={dir}>
+                  <dt>
+                    <span className="trace-glyph" aria-hidden="true">
+                      ▸{" "}
+                    </span>
+                    {dir}
+                  </dt>
+                  <dd>
+                    <ul>
+                      {tools.map((tool) => (
+                        <li key={tool}>{tool}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </TracePrint>
       </div>
     </section>
   );
