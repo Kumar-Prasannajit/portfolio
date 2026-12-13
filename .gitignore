@@ -49,3 +49,6 @@ next-env.d.ts
 
 # local agent files (skills, scratch screenshots/baselines)
 /.claude/
+
+# brainstorm mockups (local only)
+.superpowers/
