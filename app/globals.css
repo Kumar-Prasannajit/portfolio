@@ -2114,7 +2114,7 @@ html[data-boot="done"] .boot {
   display: inline;
 }
 .toolbox-cell li:not(:last-child)::after {
-  content: " · ";
+  content: "\00a0· ";
 }
 /* The print-out (TracePrint.tsx): opacity and transforms only, so the card
    keeps its size. Easing and timing follow lib/motion.ts; 70ms a row. */
