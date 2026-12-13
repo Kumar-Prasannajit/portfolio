@@ -15,9 +15,9 @@ export function formatContentDate(iso: string) {
 }
 
 // Compact "2h ago" / "3d ago" style relative time, for rail 3's live stat
-// rows (docs/redesign-spec.md phase 3: LAST COMMIT) and the stack section's
-// "last used" line (phase 6). Deliberately coarse — one unit, no decimals —
-// since these are ambient status glances, not a precise timestamp.
+// rows (docs/redesign-spec.md phase 3: LAST COMMIT). Deliberately coarse: one
+// unit, no decimals, since these are ambient status glances, not a precise
+// timestamp.
 export function formatRelativeTime(iso: string, now: Date = new Date()) {
   const then = new Date(iso).getTime();
   const diffSec = Math.max(0, Math.round((now.getTime() - then) / 1000));

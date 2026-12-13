@@ -3,8 +3,8 @@
 // One of the site's two reusable motion effects (docs/redesign-spec.md
 // section 2, "motion budget"): "any live or computed value cycles random
 // characters briefly, then lands on its real value." Built once here so
-// rail 3's Stats rows (phase 3) and later the About/Stack sections' live
-// variables (phases 5, 6) all share one implementation instead of drifting.
+// rail 3's Stats rows (phase 3) and later the About section's live
+// variables (phase 5) all share one implementation instead of drifting.
 //
 // Structural characters (space, ·, /) are never scrambled — only glyph
 // positions cycle — so separators stay put and the string reads as

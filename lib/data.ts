@@ -88,19 +88,6 @@ export const TOOLBOX: readonly {
   { dir: "ai", tools: ["Claude Code", "Codex", "OpenCode", "Antigravity"] },
 ];
 
-// The Stack section's "learning now" row (phase 6) — the one hand-written part,
-// since a tool being learned hasn't shipped in a project yet. Empty hides the
-// row entirely rather than showing invented tools.
-//   TODO(content): name the tools currently being learned.
-export const LEARNING_NOW: readonly string[] = [];
-
-// Tools always on the Stack board, even when no showcased project ranks them
-// into the top ten: they're in daily use, mostly in backend and client code
-// the Work feed doesn't show. "Last used" for them is still only what GitHub
-// shows (lib/githubTools.ts reads pg, ioredis, bullmq and Docker files from
-// the allowed repos); with nothing found, the tile shows no date.
-export const PINNED_STACK: readonly string[] = ["PostgreSQL", "Redis", "BullMQ", "Docker"];
-
 export const EXPERIENCE = [
   {
     role: "Junior Software Engineer",
@@ -142,9 +129,9 @@ export type Project = {
   summary: string;
   description: string;
   tags: readonly string[];
-  // ISO date of last real work. Overrides the GitHub push date the Stack
-  // section otherwise reads from the Source link; the only way a project with
-  // no public repo (Manima) gets a "last used".
+  // ISO date of last real work. Overrides the GitHub push date the Work feed
+  // otherwise reads from the Source link; the only way a project with no public
+  // repo (Manima) gets a date chip.
   //   TODO(content): set for Manima.
   lastWorked?: string;
   links: readonly ProjectLink[];
