@@ -58,6 +58,36 @@ export const SOCIAL_LINKS = {
   email: "kumarprasannajitsahu@gmail.com",
 } as const;
 
+// The home page's Stack section (components/Stack.tsx): a request traced through
+// every layer, then the tools a request never touches. Hand-written, so nothing
+// in it goes stale by itself. At most 8 layers and 6 toolbox cells: a new tool
+// replaces one, it doesn't add a row.
+export const STACK_TRACE: readonly {
+  readonly layer: string;
+  readonly tools: readonly string[];
+}[] = [
+  { layer: "client", tools: ["React", "Next.js", "TypeScript", "Tailwind CSS", "GSAP"] },
+  { layer: "api", tools: ["Node.js", "Express", "REST", "Zod"] },
+  { layer: "auth", tools: ["JWT", "Clerk", "RBAC"] },
+  { layer: "data", tools: ["PostgreSQL", "Prisma", "MongoDB", "Mongoose", "Redis"] },
+  { layer: "workers", tools: ["BullMQ", "Playwright"] },
+  { layer: "ai", tools: ["Gemini API", "Ollama", "pgvector", "Groq"] },
+  { layer: "integrations", tools: ["Razorpay", "UPI/QR", "Cloudinary"] },
+  { layer: "ship", tools: ["Docker", "GitHub Actions", "Vercel"] },
+];
+
+export const TOOLBOX: readonly {
+  readonly dir: string;
+  readonly tools: readonly string[];
+}[] = [
+  { dir: "lang", tools: ["JavaScript", "TypeScript", "Python"] },
+  { dir: "editor", tools: ["VS Code"] },
+  { dir: "vcs", tools: ["Git", "GitHub"] },
+  { dir: "api", tools: ["Postman"] },
+  { dir: "shell", tools: ["PowerShell", "Git Bash"] },
+  { dir: "ai", tools: ["Claude Code", "Codex", "OpenCode", "Antigravity"] },
+];
+
 // The Stack section's "learning now" row (phase 6) — the one hand-written part,
 // since a tool being learned hasn't shipped in a project yet. Empty hides the
 // row entirely rather than showing invented tools.
