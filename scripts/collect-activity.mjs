@@ -92,7 +92,7 @@ const named = await Promise.all(
   ),
 );
 
-// Same filter as the Stack section: allowed owners or named repos only, and no
+// Same filter as rail 3's LAST COMMIT: allowed owners or named repos only, and no
 // forks (a fork of an employer repo sits under the user's own account),
 // archived repos or the profile repo. Plus public only: a repo without an
 // explicit private: false is treated as private.

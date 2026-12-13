@@ -1986,70 +1986,173 @@ html[data-boot="done"] .boot {
   color: var(--ink);
 }
 
-/* Ranked stack (phase 6). --w is 0..1 tool weight, set inline; 0 for every
-   tool while the row is flat, so one rule covers both states. Tiles are
-   read-only (no hover or selected state); text stays a neutral token. */
-.stack-board {
+/* Request trace (components/Stack.tsx): one .term-card holding the layer
+   rows, the result stamp and the ruled toolbox. Chips and blocks take half of
+   --radius, so they are 6px here and square in BRUTAL. */
+.trace-badge {
+  margin-left: auto;
+  padding: 1px 7px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--accent-solid);
+  color: var(--accent-ink);
+  border-radius: calc(var(--radius) / 2);
+}
+.trace-cmd {
+  margin: 0 0 10px;
+}
+.trace-glyph {
+  color: var(--accent);
+  font-weight: 700;
+}
+.trace-cmd-toolbox {
+  margin-top: 26px;
+}
+.trace-list {
+  margin: 0;
+}
+.trace-row {
+  display: grid;
+  grid-template-columns: 8.75rem minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 9px 0;
+}
+.trace-row + .trace-row {
+  border-top: 1px dashed var(--border-2);
+}
+.trace-key {
+  justify-self: start;
+  padding: 3px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--accent-solid);
+  color: var(--accent-ink);
+  border-radius: calc(var(--radius) / 2);
+}
+.trace-row dd {
+  margin: 0;
+}
+.trace-chips {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.stack-tool {
-  --w: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  text-align: left;
-  color: var(--ink);
+.trace-chip {
+  padding: 3px 9px;
+  font-size: 0.76rem;
   background: var(--panel);
   border: var(--border-width) solid var(--border-2);
-  border-radius: var(--radius);
-  padding: calc(10px + var(--w) * 8px) calc(14px + var(--w) * 10px);
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease,
-    color 0.15s ease;
+  border-radius: calc(var(--radius) / 2);
 }
-/* Read-only tiles: the spoken "name, N projects, last used" lives here. */
-.stack-tool .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.trace-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 18px 0 0;
 }
-.stack-tool-name {
+/* Green in default mode only, literal like the .tdot colours. */
+.trace-stamp {
+  padding: 6px 14px;
   font-family: var(--font-display);
   font-weight: var(--font-weight-display);
   letter-spacing: var(--tracking-display);
-  text-transform: uppercase;
-  font-size: calc(0.95rem + var(--w) * 1.3rem);
-  line-height: 1.05;
+  font-size: 1.3rem;
+  white-space: nowrap;
+  background: #1f6f43;
+  color: #eafff2;
+  border: var(--border-width) solid #2f9e5f;
+  border-radius: calc(var(--radius) / 2);
+  rotate: -2deg;
 }
-.stack-tool-meta {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+.trace-caption {
+  font-size: 0.8rem;
   color: var(--ink-faint);
 }
-/* Phones: tiles sized to their text came out ~225px wide, one per row (ten
-   rows, a whole screen of scrolling). Two columns instead; a ranked tile,
-   whose name is drawn up to 2.25rem, takes a full row so it never overflows
-   half a phone. Flip still animates the ranking into this grid. */
-@media (max-width: 520px) {
-  .stack-board {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-  }
-  .stack-tool {
-    min-width: 0;
-  }
-  .stack-tool[data-ranked] {
-    grid-column: 1 / -1;
+/* The gap shows the container's colour, which rules the cells at any column
+   count without per-position borders. */
+.toolbox {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--border-width);
+  margin: 0;
+  background: var(--border-2);
+  border: var(--border-width) solid var(--border-2);
+  border-radius: calc(var(--radius) / 2);
+  overflow: hidden;
+}
+.toolbox-cell {
+  padding: 10px 12px;
+  background: var(--panel);
+}
+.toolbox-cell dt {
+  margin-bottom: 5px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.toolbox-cell dd {
+  margin: 0;
+}
+.toolbox-cell ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: var(--ink-dim);
+}
+.toolbox-cell li {
+  display: inline;
+}
+.toolbox-cell li:not(:last-child)::after {
+  content: "\00a0· ";
+}
+/* The print-out (TracePrint.tsx): opacity and transforms only, so the card
+   keeps its size. Easing and timing follow lib/motion.ts; 70ms a row. */
+.trace-card[data-print="armed"] :is(.trace-row, .trace-result) {
+  opacity: 0;
+}
+.trace-card[data-print="run"] :is(.trace-row, .trace-result) {
+  animation: trace-print 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.trace-card[data-print="run"] .trace-stamp {
+  animation: trace-thunk 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes trace-print {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
+@keyframes trace-thunk {
+  from {
+    scale: 1.4;
+  }
+  70% {
+    scale: 0.95;
+  }
+}
+@media (max-width: 520px) {
+  .trace-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .toolbox {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* The Work feed's "showing n of m" line (WorkGrid.tsx). */
 .stack-filter-note {
   margin: 16px 0 0;
   font-size: 0.76rem;
@@ -2066,35 +2169,6 @@ html[data-boot="done"] .boot {
   text-decoration-color: var(--accent);
   text-underline-offset: 3px;
 }
-.stack-learning {
-  margin-top: 32px;
-  padding-top: 20px;
-  border-top: 1px dashed var(--border-2);
-}
-.stack-learning .stack-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.pulse-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: pulse-dot 2.8s ease-in-out infinite;
-}
-@keyframes pulse-dot {
-  50% {
-    opacity: 0.25;
-    transform: scale(0.7);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pulse-dot {
-    animation: none;
-  }
-}
-
 /* ============ EXPERIENCE ============ */
 .tl {
   position: relative;
@@ -3606,8 +3680,7 @@ html.lenis {
     .card-badge,
     .gallery-item,
     .place-card,
-    .tdot,
-    .pulse-dot
+    .tdot
   ) {
   border-radius: var(--radius);
 }
@@ -3963,14 +4036,24 @@ html.lenis {
 }
 
 /* ---- stack ---- */
-:root[data-ui="brutal"] .stack-tool {
-  box-shadow: var(--shadow-sm);
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+:root[data-ui="brutal"] .trace-badge,
+:root[data-ui="brutal"] .trace-key {
+  border: var(--bw-thin) solid var(--line);
 }
-:root[data-ui="brutal"] .stack-learning {
-  border-top: var(--bw-thin) dashed var(--line);
+:root[data-ui="brutal"] .trace-chip {
+  border: var(--bw-thin) solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+:root[data-ui="brutal"] .trace-stamp {
+  background: var(--accent-solid);
+  color: var(--accent-ink);
+  border: var(--border-width) solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+:root[data-ui="brutal"] .toolbox {
+  gap: var(--bw-thin);
+  background: var(--line);
+  border: var(--border-width) solid var(--line);
 }
 
 /* ---- experience ---- */

@@ -1,7 +1,6 @@
-// Pure half of the Stack section's GitHub activity (lib/githubActivity.ts does
-// the fetching): which tools a repo uses, which repos are worth looking at, and
-// how repo pushes fold into a per-tool "last used". No imports and no I/O, so
-// it runs under `node --test` as well as in Next.
+// Pure GitHub helpers: which tools a repo uses, which repos are worth looking
+// at, and how repo pushes fold into a per-tool "last used". No imports and no
+// I/O, so it runs under `node --test` as well as in Next.
 
 export type RepoSummary = {
   full_name: string;
@@ -191,7 +190,7 @@ export const ALLOWED_REPOS: readonly string[] = [
  * The GitHub API URL listing `owner`'s most recently pushed repos. The user's
  * own account uses /user/repos when a token is present (private repos too,
  * affiliation=owner so never org or collaborator ones) and the public listing
- * otherwise; any other owner is an org. Shared by the site's Stack section and
+ * otherwise; any other owner is an org. Shared by the rail-stats route and
  * scripts/collect-activity.mjs.
  */
 export function repoListUrl(owner: string, hasToken: boolean): string {

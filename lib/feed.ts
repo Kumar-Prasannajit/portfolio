@@ -54,7 +54,7 @@ export function projectsToFeed(
   }));
 }
 
-/** Tag -> item count, most used first; the same tags the Stack section counts. */
+/** Tag -> item count, most used first. */
 export function tagCounts(items: readonly FeedItem[]): [string, number][] {
   const counts = new Map<string, number>();
   items.forEach((item) =>

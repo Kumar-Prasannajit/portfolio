@@ -1,8 +1,6 @@
-// Last push date of one GitHub repo ("org/repo"): the Work feed's date chip,
-// and one input to the Stack section's "last used" (the showcased project's
-// Source repo — the rest of that comes from lib/githubActivity.ts). Fetched at
-// build and revalidated hourly; a GitHub outage or rate limit just yields
-// undefined.
+// Last push date of one GitHub repo ("org/repo"): the Work feed's date chip.
+// Fetched at build and revalidated hourly; a GitHub outage or rate limit just
+// yields undefined.
 
 import { githubHeaders } from "./githubHeaders";
 
