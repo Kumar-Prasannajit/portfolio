@@ -1,0 +1,92 @@
+---
+title: "I stopped computing my Stack section and wrote it by hand"
+date: "2026-12-18"
+tags: ["frontend", "design", "nextjs"]
+excerpt: "My portfolio's Stack section ranked tools from GitHub activity, and it showed false dates. I replaced it with a hand-written list shaped like a request trace. What I gave up, and why it was the right trade."
+linkedin: |
+  My portfolio's Stack section was computed from my own data, and it was wrong.
+
+  It ranked tools by how many projects used them and showed a "last used" date for each, pulled from my GitHub pushes. The trouble is that the site only reads an allowlist of repos. A tool I use constantly in work outside those repos could read "last used two months ago." The numbers were exact and the picture they gave was false.
+
+  It was also slow. Scrolling re-ranked about 14 tiles with an animation, every date scrambled as it appeared, and the page made GitHub API calls per project at render time.
+
+  So I deleted it. The replacement is a hand-written list laid out as a request trace: client, api, auth, data, workers, ai, integrations, ship, ending in a 200 OK. No dates, no counts, no fetches. The change removed more than 500 lines.
+
+  The post is about what I gave up, what I kept, and the rule I took from it: if a number can be wrong in a way you can't see, don't show it.
+
+  #frontend #nextjs #design
+---
+
+The Stack section on my home page used to be a ranked board of tools. It was computed from the same data as the Work cards, with a "last used" date on each tile. On 13 December I replaced it with a list I typed out by hand. The new version is simpler, and I think it is more honest.
+
+## What the old board did
+
+Two things happened automatically:
+
+- **Ranking.** Tools were counted and ordered by how many of my projects used them.
+- **Recency.** Each tool got a "last used" date, taken from my recent pushes to GitHub repos that use it.
+
+It looked rigorous. It was also wrong in a way I couldn't fix by tuning it.
+
+## The false-recency problem
+
+The dates could only see repos my site is allowed to read. That list is deliberately short, and I wrote about the reasoning in [An allowlist, not a denylist](/blog/allowlist-not-denylist-github-activity). The allowlist is the right call for privacy. It is the wrong input for a claim about what I use. {/* CHECK: the spec says the excluded work is deliberately kept out of the site; confirm you are happy with this post alluding to "work outside those repos" without saying more. */}
+
+A tool I use every day in work the site can't see would read "last used two months ago." The date was accurate for the data it had, and misleading as a statement about me. Hiding stale dates wouldn't fix that, because it would keep the lag and the false signal and just make them quieter.
+
+The site already shows recency in other places: the last-commit line in the marquee and the activity heatmap. The Stack section didn't need to repeat it, and it was the worst place to try.
+
+## It was also slow
+
+Apart from being wrong, the board cost a lot for what it showed:
+
+- A GSAP Flip animation re-ranked about 14 tiles as you scrolled.
+- Every date ran a text scramble.
+- The server made GitHub API calls per project at render time.
+
+None of that helped a visitor decide anything. {/* CHECK: "about 14 tiles" comes from the design spec, not a count of the old board; confirm. */}
+
+## What the section is for
+
+Before touching code I wrote down the one job: show that I build real things end to end, from the frontend to the backend. Accurate, hand-curated, instant.
+
+I also wrote an anti-goal: nothing that can go stale by itself, and nothing that jank-scrolls on a mid-range phone.
+
+That rules out dates, counts, rankings and fetching, which is most of what the old board was.
+
+## The replacement: a request trace
+
+The new section is a terminal card. The first command is `trace --end-to-end`, and it prints one row per layer a request passes through:
+
+- client
+- api
+- auth
+- data
+- workers
+- ai
+- integrations
+- ship
+
+Each row has the tools I use in that layer. The trace ends with a `200 OK` stamp and the caption "every hop built by me." A second command, `ls ~/toolbox`, lists the things a request never touches: editors, Git, Postman, shells.
+
+I picked this over a plain layer map and a horizontal pipeline. The layer map was quieter but had less character. The pipeline was the boldest, but it has to fold to a vertical layout in the narrow middle column of the three-pane layout and on phones. The terminal already matches the rest of the site, and the structure explains itself.
+
+## Keeping it from going stale
+
+A hand-written list has its own failure: nobody updates it. I handled that with a cap rather than a process. The data file allows at most 8 layers and 6 toolbox cells, and a comment says a new tool replaces one rather than adding a row. The list can't quietly grow into a dump of every tool I have touched, and each edit is a decision.
+
+## What I gave up
+
+- **Automatic updates.** A new project no longer changes the section. I have to edit `lib/data.ts`.
+- **Ranking.** A visitor can't see what I use most. The section says what I use, not how often.
+- **A kind of proof.** Computed data feels more credible than a list you typed. That is a feeling. The computed data was what was misleading.
+
+## The motion
+
+The server HTML is the finished terminal, so it reads at first paint and doesn't depend on JavaScript. One small client component adds a print-out. If the card starts below the fold and the visitor hasn't asked for reduced motion, the rows are hidden after mount and revealed top to bottom once, when the card scrolls into view. Only opacity and transforms change, so the layout doesn't shift.
+
+## The rule I took from it
+
+If a number can be wrong in a way I can't see from where I sit, I shouldn't show it. A date that is exact for a partial data source reads as true for the whole thing.
+
+Deleting the board removed more than 500 lines across 14 files, and the page does less work than before. {/* CHECK: figures are from the commit that removed the dead code (27 insertions, 528 deletions, 14 files); that commit follows the feat commit, so the combined change may differ. */}
